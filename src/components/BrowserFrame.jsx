@@ -8,8 +8,10 @@ export default function BrowserFrame({
   onChange, 
   onNavigate 
 }) {
+  const runtimeUrl = import.meta.env.VITE_RUNTIME_URL || 'https://pranavathejaswi.dev';
   const { name = '', title = '', description = '', askMrNoob = null } = resumeData;
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const currentEditorUrl = typeof window !== 'undefined' ? window.location.origin : 'https://editor.pranavathejaswi.dev';
 
   const handleNameChange = (val) => {
     onChange({ ...resumeData, name: val });
@@ -35,7 +37,7 @@ export default function BrowserFrame({
         </div>
         
         <div className="browser-address-bar mono">
-          https://pranavathejaswi.dev/editor
+          {currentEditorUrl}
         </div>
         
         {/* Hamburger Expand Button */}
@@ -112,7 +114,7 @@ export default function BrowserFrame({
             </li>
             <li>
               <a 
-                href="http://localhost:5173" 
+                href={runtimeUrl}
                 target="_blank" 
                 rel="noreferrer"
                 style={{
@@ -120,7 +122,6 @@ export default function BrowserFrame({
                   padding: '0.85rem 1.25rem',
                   textAlign: 'left',
                   fontSize: '0.85rem',
-                  fontWeight: 'bold',
                   textTransform: 'uppercase',
                   display: 'flex',
                   alignItems: 'center',

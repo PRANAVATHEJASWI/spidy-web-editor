@@ -5,6 +5,9 @@ import BlogSection from './components/BlogSection';
 import ResumeSection from './components/ResumeSection';
 
 export default function App() {
+  const runtimeUrl = (import.meta.env.VITE_RUNTIME_URL || 'https://spidy-web-runtime.onrender.com').replace(/\/$/, '');
+  const apiBase = (import.meta.env.VITE_API_URL || 'https://spidy-web-backend.onrender.com').replace(/\/$/, '');
+  const apiUrl = (path) => `${apiBase}${path}`;
   const [activeTab, setActiveTab] = useState('portfolio'); // 'portfolio' or 'blog'
   const [editorSection, setEditorSection] = useState('contact');
   const [resumeData, setResumeData] = useState(null);
@@ -24,7 +27,7 @@ export default function App() {
       try {
         setLoading(true);
         // Check backend status
-        const statusRes = await fetch('/api/status');
+        const statusRes = await fetch(apiUrl('/api/status'));
         if (statusRes.ok) {
           const statusData = await statusRes.json();
           setBackendStatus(statusData);
@@ -35,13 +38,13 @@ export default function App() {
         }
 
         // Fetch resume
-        const resumeRes = await fetch('/api/resume');
+        const resumeRes = await fetch(apiUrl('/api/resume'));
         if (!resumeRes.ok) throw new Error('Failed to load resume details.');
         const resumeJson = await resumeRes.json();
         setResumeData(resumeJson);
 
         // Fetch blogs
-        const blogsRes = await fetch('/api/blogs');
+        const blogsRes = await fetch(apiUrl('/api/blogs'));
         if (!blogsRes.ok) throw new Error('Failed to load blog posts.');
         const blogsJson = await blogsRes.json();
         setBlogs(blogsJson);
@@ -61,7 +64,7 @@ export default function App() {
   // Fetch blogs helper
   const refreshBlogs = async () => {
     try {
-      const res = await fetch('/api/blogs');
+      const res = await fetch(apiUrl('/api/blogs'));
       if (res.ok) {
         const json = await res.json();
         setBlogs(json);
@@ -85,7 +88,7 @@ export default function App() {
     e.preventDefault();
     if (passwordInput) {
       try {
-        const res = await fetch('/api/auth/verify', {
+        const res = await fetch(apiUrl('/api/auth/verify'), {
           headers: { 'Authorization': `Bearer ${passwordInput}` }
         });
         if (res.ok) {
@@ -112,7 +115,7 @@ export default function App() {
   // Save Resume API call
   const handleSaveResume = async () => {
     try {
-      const res = await fetch('/api/resume', {
+      const res = await fetch(apiUrl('/api/resume'), {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify(resumeData)
@@ -132,7 +135,7 @@ export default function App() {
   // Save/Create Blog API call
   const handleSaveBlog = async (blogId, payload, isUpdate) => {
     try {
-      const url = isUpdate ? `/api/blogs/${blogId}` : '/api/blogs';
+      const url = isUpdate ? apiUrl(`/api/blogs/${blogId}`) : apiUrl('/api/blogs');
       const method = isUpdate ? 'PUT' : 'POST';
 
       const res = await fetch(url, {
@@ -158,7 +161,7 @@ export default function App() {
   // Delete Blog API call
   const handleDeleteBlog = async (blogId) => {
     try {
-      const res = await fetch(`/api/blogs/${blogId}`, {
+      const res = await fetch(apiUrl(`/api/blogs/${blogId}`), {
         method: 'DELETE',
         headers: getAuthHeaders()
       });
@@ -241,7 +244,7 @@ export default function App() {
             <BookOpen size={14} style={{ marginRight: '0.4rem', verticalAlign: 'middle' }} /> Blog Config
           </button>
           <a 
-            href="http://localhost:5173" 
+            href={runtimeUrl}
             target="_blank" 
             rel="noreferrer"
             className="btn btn-sm btn-solid mono"
@@ -735,8 +738,8 @@ export default function App() {
                   className="btn" 
                   style={{ flexGrow: 1, justifyContent: 'center' }} 
                   onClick={() => {
-                    // Redirect back to main page if canceled
-                    window.location.href = 'http://localhost:5173';
+                    // Redirect back to the runtime public site if canceled
+                    window.location.href = runtimeUrl;
                   }}
                 >
                   Go to Live Site
